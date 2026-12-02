@@ -85,3 +85,10 @@
 **选择器参考**: CSS 选择器示例
 **备注**: 踩坑经验
 ```
+
+## 外送平台店家菜單（Uber Eats / foodpanda 台灣）
+
+- **Uber Eats 店家頁**：`Fetcher.get(url, impersonate='chrome')` 即可（200）。菜單在 `script[type="application/ld+json"]` 中帶 `hasMenu` 的物件：`hasMenu.hasMenuSection[].hasMenuItem[]`，價格在 `offers.price`。「精選」分類與其他分類重複，需去重。
+- 店家**休息中**時頁面顯示 "is unavailable on Uber Eats at this time"，JSON-LD 不含 `hasMenu`，抓不到菜單 → 改抓同品牌其他分店，或於營業時間再抓。
+- **foodpanda 店家頁**：Fetcher 可取得（200）。菜單在含 `"RestaurantProductData:` 的 inline script（Apollo cache，`window.__PROVIDER_PROPS__=...`，含 `undefined` 需先換成 `null` 再 `raw_decode`）。品名 `title`、說明 `description`、價格在 `variations[].__ref` 指到的 `RestaurantVariationData.price`；分類 `menuCategory.__ref`。
+- 兩平台價格皆為外送價，通常高於店內價，分析時要標明。
